@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetKingCash</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#111;color:#fff;text-align:center}
+.box{max-width:420px;margin:auto;padding:20px}
+h1{color:gold}
+input,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box}
+button{background:gold;color:#000;font-weight:bold}
+.card{background:#222;border:1px solid gold;border-radius:14px;padding:16px;margin:14px 0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>👑 GetKingCash</h1>
+<p>اشتہار دیکھو، پوائنٹ کماؤ، لیول بڑھاؤ</p>
+
+<div id="authBox" class="card">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button id="signupBtn">اکاؤنٹ بناؤ</button>
+<button id="loginBtn">لاگ ان کرو</button>
+<p id="msg"></p>
+</div>
+
+<div id="dash" class="hide">
+<div class="card">
+<h2 id="levelText">Level 1</h2>
+<p>پوائنٹ: <b id="pointsText">0</b></p>
+<p>کل اشتہار: <b id="adsText">0</b></p>
+<p>آج کے اشتہار: <b id="todayText">0</b></p>
+</div>
+<div class="card">
+<p id="adText">اشتہار یہاں آئے گا</p>
+<button id="watchBtn">اشتہار دیکھو</button>
+</div>
+<div class="card">
+<h3>پیسے نکلواؤ</h3>
+<p>کم از کم 1000 پوائنٹ</p>
+<input id="jazz" placeholder="اپنا JazzCash نمبر">
+<button id="withdrawBtn">درخواست بھیجو</button>
+</div>
+<button id="logoutBtn">لاگ آؤٹ</button>
+<p id="msg2"></p>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDHtQjZbpABeSh7_InyzbTYiWVG2TFJIfY",
+  authDomain: "getkingcash.firebaseapp.com",
+  projectId: "getkingcash",
+  storageBucket: "getkingcash.firebasestorage.app",
+  messagingSenderId: "428939076138",
+  appId: "1:428939076138:web:c99f89b2f8a27cf1529953"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let user = null, data = null;
+const limits = [10,20,30,50,80];
+const need = [0,100,300,700,1500];
+function levelOf(ads){ let l=1; need.forEach((n,i)=>{ if(ads>=n) l=i+1; }); return l; }
+function show(){
+  const lv = levelOf(data.totalAds||0);
+  $("levelText").textContent = "Level " + lv;
+  $("pointsText").textContent = data.points||0;
+  $("adsText").textContent = data.totalAds||0;
+  $("todayText").textContent = (data.todayAds||0) + " / " + limits[lv-1];
+}
+$("signupBtn").onclick = async () => {
+  try{
+    const r = await createUserWithEmailAndPassword(auth, $("email").value, $("pass").value);
+    await setDoc(doc(db,"users",r.user.uid),{email:$("email").value,points:0,totalAds:0,todayAds:0,lastDate:""});
+  }catch(e){ $("msg").textContent = e.message; }
+};
+$("loginBtn").onclick = async () => {
+  try{ await signInWithEmailAndPassword(auth, $("email").value, $("pass").value); }
+  catch(e){ $("msg").textContent = e.message; }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  user = u;
+  $("authBox").classList.toggle("hide", !!u);
+  $("dash").classList.toggle("hide", !u);
+  if(u){
+    const s = await getDoc(doc(db,"users",u.uid));
+    data = s.exists() ? s.data() : {points:0,totalAds:0,todayAds:0,lastDate:""};
+    const today = new Date().toDateString();
+    if(data.lastDate !== today){ data.todayAds=0; data.lastDate=today; await updateDoc(doc(db,"users",u.uid),{todayAds:0,lastDate:today}); }
+    show();
+  }
+});
+$("watchBtn").onclick = () => {
+  const lv = levelOf(data.totalAds||0);
+  if((data.todayAds||0) >= limits[lv-1]){ $("msg2").textContent="آج کی حد پوری ہو گئی، کل آنا"; return; }
+  $("watchBtn").disabled = true;
+  let sec = 5;
+  $("adText").textContent = "اشتہار چل رہا ہے... " + sec;
+  const t = setInterval(async () => {
+    sec--;
+    if(sec > 0){ $("adText").textContent = "اشتہار چل رہا ہے... " + sec; }
+    else{
+      clearInterval(t);
+      await updateDoc(doc(db,"users",user.uid),{points:increment(10),totalAds:increment(1),todayAds:increment(1)});
+      data.points+=10; data.totalAds++; data.todayAds++;
+      $("adText").textContent = "10 پوائنٹ مل گئے ✅";
+      $("watchBtn").disabled = false;
+      show();
+    }
+  },1000);
+};
+$("withdrawBtn").onclick = async () => {
+  if((data.points||0) < 1000){ $("msg2").textContent="پہلے 1000 پوائنٹ پورے کرو"; return; }
+  if(!$("jazz").value){ $("msg2").textContent="JazzCash نمبر لکھو"; return; }
+  await addDoc(collection(db,"withdrawals"),{uid:user.uid,email:user.email,points:data.points,jazzcash:$("jazz").value,status:"pending",time:Date.now()});
+  await updateDoc(doc(db,"users",user.uid),{points:0});
+  data.points = 0; show();
+  $("msg2").textContent = "درخواست بھیج دی گئی ✅";
+};
+</script>
+</body>
+</html>
