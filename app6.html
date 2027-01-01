@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KingCash</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#eef7f0;color:#123}
+#login{max-width:420px;margin:50px auto;background:#fff;padding:25px;border-radius:20px;text-align:center;box-shadow:0 5px 25px #0002}
+input,select{width:100%;padding:14px;margin:8px 0;border:1px solid #ccc;border-radius:12px;font-size:16px;background:#fff}
+button{background:#07963f;color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:bold;font-size:16px}
+button:disabled{background:#999}
+header{background:linear-gradient(135deg,#046c2e,#0bb04b);color:#fff;padding:18px;border-radius:0 0 25px 25px;display:flex;align-items:center;gap:12px}
+.avatar{width:58px;height:58px;border-radius:50%;background:#fff;color:#046c2e;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;border:3px solid #bff0cd}
+.name{font-size:20px;font-weight:bold}.uid{font-size:13px;opacity:.9}
+.pts{margin-left:auto;background:#fff;color:#046c2e;padding:9px 13px;border-radius:20px;font-weight:bold}
+main{max-width:520px;margin:auto;padding:16px 16px 90px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 3px 14px #0001}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.big{font-size:34px;font-weight:bold;color:#046c2e}
+.video{height:150px;border-radius:16px;background:linear-gradient(135deg,#123,#07963f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;font-weight:bold;margin-bottom:12px}
+.play{width:55px;height:55px;border-radius:50%;background:#fff;color:#046c2e;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:8px}
+.nums{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.nums button{width:54px;height:54px;border-radius:50%;font-size:20px;padding:0}
+.code{background:#eef7f0;border:2px dashed #07963f;border-radius:14px;padding:16px;font-size:24px;font-weight:bold;color:#046c2e;text-align:center;margin:12px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -3px 15px #0002}
+nav button{flex:1;background:#fff;color:#555;border-radius:0;padding:11px 0;font-size:12px}
+nav button.on{color:#046c2e;border-top:3px solid #07963f}
+.page{display:none}.page.on{display:block}small{color:#666}
+</style></head><body>
+
+<div id="login">
+<h1 style="color:#046c2e">👑 KingCash</h1><p>Login to start earning</p>
+<input id="lname" placeholder="Your name">
+<input id="lphone" placeholder="Mobile number" type="tel">
+<input id="lref" placeholder="Referral code (if any)">
+<button style="width:100%" onclick="login()">Login</button>
+</div>
+
+<div id="app" style="display:none">
+<header>
+<div class="avatar" id="avatar">U</div>
+<div><div class="name" id="uname">User</div><div class="uid" id="uid">ID: KC-1001</div></div>
+<div class="pts">⭐ <span class="points">50</span></div>
+</header>
+
+<main>
+<section id="home" class="page on">
+<div class="card"><small>Total Balance</small><div class="big"><span class="points">50</span> Points</div><small>1000 points = Rs. 100</small></div>
+<div class="card row"><div><b>Daily Check-In</b><br><small>Get 5 points daily</small></div><button id="claimBtn" onclick="claim()">Claim +5</button></div>
+<div class="card row"><div><b>Watch Videos</b><br><small>Earn 10 points per video</small></div><button onclick="showPage('videos')">Watch</button></div>
+<div class="card row"><div><b>Play Game</b><br><small>Win 10 points</small></div><button onclick="showPage('game')">Play</button></div>
+<div class="card row"><div><b>👥 Invite Friends</b><br><small>Friend gets 20 bonus points</small></div><button onclick="showPage('referral')">Invite</button></div>
+<div class="card row"><div><b>Withdraw</b><br><small>Send points to your account</small></div><button onclick="showPage('withdraw')">Open</button></div>
+</section>
+
+<section id="videos" class="page"><h2>Watch & Earn</h2>
+<div class="card"><div class="video"><div class="play">▶</div>Video 1</div><div class="row"><b>Reward: 10 points</b><button onclick="watch(this)">Start</button></div></div>
+<div class="card"><div class="video"><div class="play">▶</div>Video 2</div><div class="row"><b>Reward: 10 points</b><button onclick="watch(this)">Start</button></div></div>
+<div class="card"><div class="video"><div class="play">▶</div>Video 3</div><div class="row"><b>Reward: 10 points</b><button onclick="watch(this)">Start</button></div></div>
+</section>
+
+<section id="game" class="page"><h2>🎮 Lucky Number Game</h2>
+<div class="card" style="text-align:center">
+<div style="font-size:55px">🎲</div>
+<b>1 se 5 tak sahi number choose karo</b><br>
+<small>Jeetne par 10 points | Din mein 3 chance</small>
+<div class="nums">
+<button onclick="playGame(1)">1</button><button onclick="playGame(2)">2</button><button onclick="playGame(3)">3</button><button onclick="playGame(4)">4</button><button onclick="playGame(5)">5</button>
+</div>
+<p id="gmsg"></p><small id="gchance"></small>
+</div>
+</section>
+
+<section id="referral" class="page"><h2>👥 Invite Friends</h2>
+<div class="card">
+<b>Your Referral Code</b>
+<div class="code" id="refcode">KC-1001</div>
+<small>Your invite link:</small>
+<input id="reflink" readonly>
+<button style="width:100%;margin:8px 0" onclick="copyLink()">Copy Link</button>
+<button style="width:100%;background:#25D366" onclick="shareWA()">Share on WhatsApp</button>
+<p id="refmsg"></p>
+<small>Jo dost tumhare link se aayega, use 20 bonus points milenge.</small>
+</div>
+</section>
+
+<section id="pointsPage" class="page"><h2>My Points</h2>
+<div class="card"><small>Total Points</small><div class="big"><span class="points">50</span></div></div>
+<div class="card"><b>History</b><div id="history"></div></div>
+</section>
+
+<section id="withdraw" class="page"><h2>Withdraw</h2>
+<div class="card">
+<small>Available: <b><span class="points">50</span> points</b> | Minimum: 50 points</small>
+<select id="wtype"><option>JazzCash</option><option>Easypaisa</option></select>
+<input id="wnumber" type="tel" placeholder="Account number">
+<input id="wamount" type="number" placeholder="Points to withdraw">
+<div id="setPass">
+<input id="wpass1" type="password" inputmode="numeric" maxlength="6" placeholder="Set 6 digit password">
+<input id="wpass2" type="password" inputmode="numeric" maxlength="6" placeholder="Again same password">
+</div>
+<div id="enterPass" style="display:none">
+<input id="wpass" type="password" inputmode="numeric" maxlength="6" placeholder="Enter your 6 digit password">
+</div>
+<button style="width:100%" onclick="doWithdraw()">Withdraw</button>
+<p id="wmsg"></p>
+</div>
+<div class="card"><b>My Withdraw Requests</b><div id="wlist"></div></div>
+</section>
+
+<section id="profile" class="page"><h2>Profile</h2>
+<div class="card"><b id="pname"></b><br><small id="pid"></small><br><small id="pphone"></small></div>
+<button style="width:100%;background:#c0392b" onclick="logout()">Logout</button>
+</section>
+</main>
+
+<nav>
+<button class="on" onclick="showPage('home',this)">🏠<br>Home</button>
+<button onclick="showPage('videos',this)">▶️<br>Videos</button>
+<button onclick="showPage('game',this)">🎮<br>Game</button>
+<button onclick="showPage('pointsPage',this)">⭐<br>Points</button>
+<button onclick="showPage('withdraw',this)">💸<br>Withdraw</button>
+<button onclick="showPage('profile',this)">👤<br>Profile</button>
+</nav>
+</div>
+
+<script>
+let u=JSON.parse(localStorage.getItem('kc_user')||'null');
+if(u){if(!u.withdraws)u.withdraws=[];if(!u.history)u.history=[];if(u.pass==undefined)u.pass=''}
+let refFromLink=new URLSearchParams(location.search).get('ref');
+if(refFromLink)document.getElementById('lref').value=refFromLink;
+function save(){localStorage.setItem('kc_user',JSON.stringify(u));draw()}
+function login(){
+ let n=document.getElementById('lname').value.trim(),p=document.getElementById('lphone').value.trim(),r=document.getElementById('lref').value.trim();
+ if(!n||!p)return alert('Name and mobile number likho');
+ if(!u||u.phone!=p){
+  u={name:n,phone:p,id:'KC-'+Math.floor(1000+Math.random()*9000),points:50,lastClaim:'',history:['Welcome bonus +50'],pass:'',withdraws:[],gameDate:'',gameTries:0,gameWon:false,gameNum:0};
+  if(r){u.points+=20;u.history.unshift('Referral bonus +20 ('+r+')')}
+ }
+ if(!u.withdraws)u.withdraws=[];save();
+}
+function inviteLink(){return location.origin+location.pathname+'?ref='+u.id}
+function copyLink(){navigator.clipboard.writeText(inviteLink());document.getElementById('refmsg').textContent='Link copy ho gaya'}
+function shareWA(){
+ let text='👑 KingCash par aao, video dekho, game khelo aur points kamao. Mere link se 20 bonus points milenge: '+inviteLink();
+ window.open('https://wa.me/?text='+encodeURIComponent(text));
+}
+function draw(){
+ if(!u)return;
+ document.getElementById('login').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('uname').textContent=u.name;
+ document.getElementById('uid').textContent='ID: '+u.id;
+ document.getElementById('avatar').textContent=u.name[0].toUpperCase();
+ document.getElementById('pname').textContent=u.name;
+ document.getElementById('pid').textContent='ID: '+u.id;
+ document.getElementById('pphone').textContent=u.phone;
+ document.getElementById('refcode').textContent=u.id;
+ document.getElementById('reflink').value=inviteLink();
+ document.querySelectorAll('.points').forEach(e=>e.textContent=u.points);
+ let today=new Date().toDateString(),b=document.getElementById('claimBtn');
+ b.disabled=u.lastClaim==today;b.textContent=b.disabled?'Claimed':'Claim +5';
+ document.getElementById('history').innerHTML=u.history.map(h=>'<p>'+h+'</p>').join('');
+ document.getElementById('setPass').style.display=u.pass?'none':'block';
+ document.getElementById('enterPass').style.display=u.pass?'block':'none';
+ document.getElementById('wlist').innerHTML=(u.withdraws||[]).map(w=>'<p>'+w+'</p>').join('')||'<p><small>No request yet</small></p>';
+ let left=u.gameDate==today?3-(u.gameTries||0):3;
+ document.getElementById('gchance').textContent=u.gameWon&&u.gameDate==today?'Aaj jeet gaye, kal phir khelo':'Aaj ke chance bache: '+left;
+}
+function claim(){let t=new Date().toDateString();if(u.lastClaim==t)return;u.points+=5;u.lastClaim=t;u.history.unshift('Daily Check-In +5');save()}
+function watch(b){b.disabled=true;let s=5;b.textContent=s+' sec';let t=setInterval(()=>{s--;b.textContent=s>0?s+' sec':'Claim +10';if(s<=0){clearInterval(t);b.disabled=false;b.onclick=()=>{u.points+=10;u.history.unshift('Video reward +10');b.disabled=true;b.textContent='Done';save()}}},1000)}
+function playGame(n){
+ let today=new Date().toDateString(),msg=document.getElementById('gmsg');
+ if(u.gameDate!=today){u.gameDate=today;u.gameTries=0;u.gameWon=false;u.gameNum=Math.floor(1+Math.random()*5)}
+ if(u.gameWon)return msg.textContent='Aaj ke 10 points mil gaye, kal phir khelo';
+ if(u.gameTries>=3)return msg.textContent='Aaj ke 3 chance khatam, kal phir khelo';
+ u.gameTries++;
+ if(n==u.gameNum){u.gameWon=true;u.points+=10;u.history.unshift('Game win +10');msg.textContent='🎉 Sahi number! 10 points mil gaye'}
+ else msg.textContent='❌ Ghalat number, phir try karo';
+ save();
+}
+function doWithdraw(){
+ if(!u.withdraws)u.withdraws=[];
+ let num=document.getElementById('wnumber').value.trim(),amt=+document.getElementById('wamount').value,type=document.getElementById('wtype').value,msg=document.getElementById('wmsg');
+ if(!num)return msg.textContent='Account number likho';
+ if(!amt||amt<50)return msg.textContent='Minimum 50 points';
+ if(amt>u.points)return msg.textContent='Points kam hain';
+ if(!u.pass){
+  let p1=document.getElementById('wpass1').value,p2=document.getElementById('wpass2').value;
+  if(p1.length!=6||!/^[0-9]+$/.test(p1))return msg.textContent='Password 6 digit ka ho';
+  if(p1!=p2)return msg.textContent='Dono password ek jese nahi';
+  u.pass=p1;
+ }else if(document.getElementById('wpass').value!=u.pass)return msg.textContent='Password ghalat hai';
+ u.points-=amt;
+ u.withdraws.unshift(type+' '+num+' | '+amt+' points | Pending');
+ u.history.unshift('Withdraw -'+amt+' points');
+ save();msg.textContent='Withdraw lag gaya: Pending';
+}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');if(btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}}
+function logout(){location.reload()}
+draw();
+</script></body></html>
