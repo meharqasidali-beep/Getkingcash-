@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KingCash</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#eef7f1}
+.app{max-width:430px;margin:auto;background:#fff;min-height:100vh;padding:22px 20px 90px}
+.page{display:none}.active{display:block}
+.icon{width:76px;height:76px;background:#006b4f;color:#fff;border-radius:20px;margin:35px auto 0;font-size:44px;line-height:76px;font-weight:bold;text-align:center}
+h1,h2{text-align:center;color:#006b4f}
+input{width:100%;padding:15px;margin:8px 0;border:1px solid #ddd;border-radius:12px}
+.btn{width:100%;padding:16px;border:0;border-radius:14px;background:#007a57;color:#fff;font-size:17px;font-weight:bold;margin-top:12px}
+.green{background:linear-gradient(135deg,#008060,#004d38);color:#fff;border-radius:22px;padding:24px;margin:20px 0}
+.points{font-size:42px;font-weight:bold}
+.task{display:flex;justify-content:space-between;background:#fff;box-shadow:0 2px 12px #ddd;border-radius:16px;padding:16px;margin:12px 0}
+video{width:100%;border-radius:18px;background:#000}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;display:none;justify-content:space-around;padding:12px;border-top:1px solid #ddd}
+nav button{background:none;border:0}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="login" class="page active">
+<div class="icon">K</div><h2>KingCash</h2>
+<h1>Welcome to KingCash</h1>
+<p style="text-align:center">Earn rewards. Watch. Redeem.</p>
+<input id="name" placeholder="Your name (new account only)">
+<input id="phone" placeholder="03XX-XXXXXXX (new account only)">
+<input id="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button class="btn" id="loginBtn">Log In</button>
+<button class="btn" id="regBtn" style="background:#fff;color:#007a57;border:2px solid #007a57">Create Account</button>
+<p id="msg" style="text-align:center;color:red"></p>
+</div>
+
+<div id="home" class="page">
+<p>Good morning,</p><h2 id="hello" style="text-align:left">Welcome back!</h2>
+<div class="green"><p>My Points Balance</p><div class="points"><span class="pts">0</span> <small>points</small></div><p>👑 Gold Level</p></div>
+<div class="task"><div><b>Watch a Video</b><br>+10 Points</div><button onclick="show('earn')">Start</button></div>
+<div class="task"><div><b>Daily Check-In</b><br>+5 Points</div><button id="daily">Claim</button></div>
+<div id="admin"></div>
+</div>
+
+<div id="earn" class="page">
+<h2>Watch & Earn ⭐ <span class="pts">0</span></h2>
+<video id="vid" controls src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"></video>
+<h2>Video Reward +10 Points</h2>
+<button class="btn" onclick="document.getElementById('vid').play()">▶ Play Video</button>
+</div>
+
+<div id="wallet" class="page">
+<h2>Wallet</h2>
+<div class="green"><p>Available Points</p><div class="points"><span class="pts">0</span></div><p>Minimum: 500 points</p></div>
+<input id="jazz" placeholder="JazzCash number 03XX-XXXXXXX">
+<button class="btn" id="withdraw">Withdraw Request</button>
+</div>
+
+<div id="profile" class="page"><h2>Profile</h2><div class="green"><h3 id="pname"></h3><p id="pemail"></p><p>⭐ <span class="pts">0</span> Points</p></div>
+<button class="btn" id="logout">Log Out</button></div>
+
+</div>
+<nav id="menu">
+<button onclick="show('home')">🏠<br>Home</button>
+<button onclick="show('earn')">▶️<br>Earn</button>
+<button onclick="show('wallet')">👛<br>Wallet</button>
+<button onclick="show('profile')">👤<br>Profile</button>
+</nav>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,increment,collection,getDocs,addDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={apiKey:"AIzaSyDHtQjZbpABeSh7_InyzbTYiWVG2TFJIfY",authDomain:"getkingcash.firebaseapp.com",projectId:"getkingcash",storageBucket:"getkingcash.firebasestorage.app",messagingSenderId:"428939076138",appId:"1:428939076138:web:c99f89b2f8a27cf1529953"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let user=null,points=0;
+const $=id=>document.getElementById(id);
+window.show=id=>{document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));$(id).classList.add('active')};
+function draw(){document.querySelectorAll('.pts').forEach(e=>e.innerText=points)}
+async function add(n){points+=n;draw();await updateDoc(doc(db,"users",user.uid),{points:increment(n)});alert('+'+n+' Points')}
+
+$('regBtn').onclick=async()=>{try{
+let r=await createUserWithEmailAndPassword(auth,$('email').value,$('pass').value);
+await setDoc(doc(db,"users",r.user.uid),{name:$('name').value,phone:$('phone').value,email:$('email').value,points:0});
+}catch(e){$('msg').innerText=e.message}};
+$('loginBtn').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value,$('pass').value)}catch(e){$('msg').innerText=e.message}};
+$('logout').onclick=()=>signOut(auth);
+$('daily').onclick=()=>add(5);
+$('vid').addEventListener('ended',()=>add(10));
+$('withdraw').onclick=async()=>{await addDoc(collection(db,"withdrawals"),{uid:user.uid,email:user.email,jazz:$('jazz').value,points:points,status:"pending"});alert('Request bhej di gayi')};
+
+onAuthStateChanged(auth,async u=>{
+user=u;
+if(!u){show('login');$('menu').style.display='none';return}
+let s=await getDoc(doc(db,"users",u.uid));
+if(!s.exists()){await setDoc(doc(db,"users",u.uid),{name:"",phone:"",email:u.email,points:0});s=await getDoc(doc(db,"users",u.uid))}
+let d=s.data();points=d.points||0;draw();
+$('hello').innerText='Welcome, '+(d.name||'User')+'!';
+$('pname').innerText=d.name||'KingCash User';$('pemail').innerText=u.email+' '+(d.phone||'');
+$('menu').style.display='flex';show('home');
+if(u.email=="meharqasidali@gmail.com"){
+let all=await getDocs(collection(db,"users")),html="<h3>👑 Owner Page: All Users</h3>";
+all.forEach(x=>{let a=x.data();html+=`<div class="task"><div><b>${a.name||''}</b><br>${a.email||''}<br>${a.phone||''}</div><b>${a.points||0} pts</b></div>`});
+$('admin').innerHTML=html;
+}
+});
+</script>
+</body>
+</html>
